@@ -16,8 +16,8 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<LoginPage />} />
-          <Route path="/book" element={<ProtectedRoute><BookAppointmentPage /></ProtectedRoute>} />
-          <Route path="/my-appointments" element={<ProtectedRoute><MyAppointmentsPage /></ProtectedRoute>} />
+          <Route path="/book" element={<ProtectedRoute role="patient"><BookAppointmentPage/></ProtectedRoute>}/>
+          <Route path="/my-appointments" element={<ProtectedRoute role="patient"><MyAppointmentsPage/></ProtectedRoute>}/>
           <Route
             path="/doctor"
             element={
