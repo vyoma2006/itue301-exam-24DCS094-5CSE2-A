@@ -20,7 +20,15 @@ app.use('/api/v1/appointments', require('./routes/appointments'));
 app.use(notFound);
 app.use(errorHandler); // must be last
 
+const Appointment = require('./models/Appointment');
+
 const PORT = process.env.PORT || 5000;
-connectDB().then(() => {
+connectDB().then(async () => {
+  try {
+    await Appointment.init(); // ensure the unique index exists before accepting requests
+  } catch (err) {
+    console.error('Index build failed (clear duplicate test appointments?):', err.message);
+    process.exit(1);
+  }
   app.listen(PORT, () => console.log(`MediSlot API running on port ${PORT}`));
 });

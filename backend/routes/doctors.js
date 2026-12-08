@@ -11,7 +11,7 @@ router.get('/', asyncHandler(async (req, res) => {
     res.set('X-Cache', 'HIT');
     return res.json({ success: true, data: cached });
   }
-  const doctors = await Doctor.find().lean();
+  const doctors = await Doctor.find().select('-userId').lean();
   cache.set(DOCTORS_KEY, doctors);
   res.set('X-Cache', 'MISS');
   res.json({ success: true, data: doctors });
@@ -20,6 +20,9 @@ router.get('/', asyncHandler(async (req, res) => {
 router.patch('/:id', authGuard, authorize('doctor'), asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id);
   if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found' });
+  if (doctor.userId && String(doctor.userId) !== req.user.id) {
+  return res.status(403).json({ success: false, message: 'You can only change your own availability' });
+}
   doctor.isAvailable = !doctor.isAvailable;
   await doctor.save();
   cache.del(DOCTORS_KEY); // next GET is a MISS with fresh data

@@ -1,3 +1,4 @@
+
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { LogoIcon } from './Icons.jsx';
@@ -13,7 +14,12 @@ export default function NavBar() {
   };
 
   const cls = (path) => (pathname === path ? 'active' : '');
-  const initials = (user?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const initials = (user?.name || '?')
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 
   return (
     <nav className="navbar">
@@ -23,10 +29,24 @@ export default function NavBar() {
         </Link>
 
         <div className="nav-links">
-          {!token && <Link to="/" className={cls('/')}>Login</Link>}
-          {token && <Link to="/book" className={cls('/book')}>Book</Link>}
-          {token && <Link to="/my-appointments" className={cls('/my-appointments')}>My Appointments</Link>}
-          {role === 'doctor' && <Link to="/doctor" className={cls('/doctor')}>Doctor Panel</Link>}
+          {!token && (
+            <Link to="/" className={cls('/')}>Login</Link>
+          )}
+
+          {token && role === 'patient' && (
+            <>
+              <Link to="/book" className={cls('/book')}>Book</Link>
+              <Link to="/my-appointments" className={cls('/my-appointments')}>
+                My Appointments
+              </Link>
+            </>
+          )}
+
+          {token && role === 'doctor' && (
+            <Link to="/doctor" className={cls('/doctor')}>
+              Dashboard
+            </Link>
+          )}
         </div>
 
         {token && (
@@ -36,7 +56,9 @@ export default function NavBar() {
               <strong>{user?.name}</strong>
               <span>{role}</span>
             </div>
-            <button className="btn btn-ghost" onClick={handleLogout}>Logout</button>
+            <button className="btn btn-ghost" onClick={handleLogout}>
+              Logout
+            </button>
           </div>
         )}
       </div>

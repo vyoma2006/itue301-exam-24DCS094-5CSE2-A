@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { SLOTS, VISIT_TYPES, STATUSES } = require('../utils/constants');
+const { SLOTS, VISIT_TYPES, STATUSES, STATUS_FLOW } = require('../utils/constants');
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -15,8 +15,12 @@ const appointmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Slot-clash lookups and "my appointments" lookups
-appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+// UNIQUE only for active (non-cancelled) appointments.
+// A cancelled booking drops out of the index, so the slot can be booked again.
+appointmentSchema.index(
+  { doctorId: 1, date: 1, timeSlot: 1 },
+  { unique: true, partialFilterExpression: { status: { $in: STATUS_FLOW } } }
+);
 appointmentSchema.index({ patientId: 1, date: -1 });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

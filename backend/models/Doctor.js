@@ -11,6 +11,7 @@ const doctorSchema = new mongoose.Schema(
       max: [5000, 'Fee cannot exceed 5000'],
     },
     isAvailable: { type: Boolean, default: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // links a doctor login to this record
   },
   { timestamps: true }
 );
