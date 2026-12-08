@@ -20,8 +20,11 @@ router.get('/', asyncHandler(async (req, res) => {
 router.patch('/:id', authGuard, authorize('doctor'), asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id);
   if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found' });
-  if (doctor.userId && String(doctor.userId) !== req.user.id) {
-  return res.status(403).json({ success: false, message: 'You can only change your own availability' });
+  if (!doctor.userId || String(doctor.userId) !== req.user.id) {
+  return res.status(403).json({
+    success: false,
+    message: 'You can only change your own availability'
+  });
 }
   doctor.isAvailable = !doctor.isAvailable;
   await doctor.save();
